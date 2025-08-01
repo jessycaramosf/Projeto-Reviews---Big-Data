@@ -1,0 +1,50 @@
+#Downnload do dataset
+!wget https://raw.githubusercontent.com/N-CPUninter/Big_Data/main/data/imdb-reviews-pt-br.zip -O imdb-reviews-pt-br.zip
+!unzip imdb-reviews-pt-br.zip
+!rm imdb-reviews-pt-br.zip
+
+#Instala o PySpark
+!pip install pyspark
+
+#Importar e instanciar o SparkSession
+from pyspark.sql import SparkSession
+
+appName = "PySpark Trabalho de Big Data"
+master = "local"
+
+spark = SparkSession.builder.appName(appName).master(master).getOrCreate()
+
+#Criar  o dataFrame
+imdb_df = spark.read.csv('imdb-reviews-pt-br.csv', 
+                         header=True, 
+                         quote="\"", 
+                         escape="\"", 
+                         encoding="UTF-8")
+
+#Definido o Map
+
+def map1(x):
+  return (x['sentiment'], int(x['id']))
+
+#Definido o Reduce
+def reduceByKey1(x,y):
+  return x + y
+     
+#Definido a coleta dos dados que serão apresentados
+
+resultado = imdb_df.rdd.map(map1).reduceByKey(reduceByKey1).collect()
+
+# Filtra o resultado para encontrar a soma dos sentimentos 'neg'
+soma_negativos = None
+for sentimento, soma in resultado:
+  if sentimento == 'neg':
+    soma_negativos = soma
+    break
+
+# Imprime apenas a soma dos sentimentos negativos
+if soma_negativos is not None:
+  print(f"Soma dos IDs para sentimentos negativos: {soma_negativos}")
+else:
+  print("Não foi encontrada a soma para sentimentos negativos.")
+
+print ('Jéssyca Cristina Ramos Ferreira, RU 4545764')
